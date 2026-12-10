@@ -2,15 +2,20 @@
 // into site/css/tokens.css. Run with: npm run build
 import StyleDictionary from 'style-dictionary';
 
-// Figma exports colors and dimensions as objects. Flatten them to CSS values.
+// Figma's native export has no units: every Number variable comes out as
+// { "$type": "number", "$value": 16 }. These token groups need px in CSS.
+const PX_GROUPS = [['space'], ['radius'], ['font', 'size']];
+const startsWith = (path, prefix) => prefix.every((p, i) => path[i] === p);
+
+// Turn token values (hand-written DTCG or Figma export) into CSS values.
 StyleDictionary.registerTransform({
   name: 'dtcg/to-css',
   type: 'value',
   transitive: true,
-  filter: (t) => typeof (t.$value ?? t.value) === 'object' || t.$type === 'fontFamily',
   transform: (t) => {
     const v = t.$value ?? t.value;
-    if (t.$type === 'fontFamily') {
+    const isFamily = t.$type === 'fontFamily' || startsWith(t.path, ['font', 'family']);
+    if (isFamily) {
       const fam = Array.isArray(v) ? v.join(', ') : v;
       return `"${fam}", system-ui, sans-serif`;
     }
@@ -22,6 +27,10 @@ StyleDictionary.registerTransform({
       return v.hex.toLowerCase();
     }
     if (v && v.unit !== undefined) return `${v.value}${v.unit}`;
+    if (typeof v === 'number') {
+      const n = Math.round(v * 1000) / 1000; // Figma exports 1.55 as 1.5499999523
+      return PX_GROUPS.some((g) => startsWith(t.path, g)) ? `${n}px` : `${n}`;
+    }
     return v;
   },
 });

@@ -51,4 +51,5 @@ To bring developer changes back into Figma, import the JSON files into the same 
 - Never put a raw hex or px value in `site/css/components.css`. Add or reuse a token instead.
 - Components reference **semantic** tokens. Semantic tokens reference **primitives**.
 - Keep token names identical in Figma and JSON (`color/bg/surface` in Figma = `color.bg.surface` in JSON).
+- Figma exports numbers without units. The build adds `px` to anything under `space`, `radius` and `font.size`, so name new size tokens inside those groups (or add the group to `PX_GROUPS` in `build-tokens.mjs`).
 - Typography is stored as separate tokens (family, size, weight, line height), not composite text styles, because Figma's export doesn't cover composite tokens reliably.
