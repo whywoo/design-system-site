@@ -2,6 +2,25 @@
 // into site/css/tokens.css. Run with: npm run build
 import StyleDictionary from 'style-dictionary';
 
+// Figma exports cross-collection aliases (Semantic -> Primitives) as copied
+// values, keeping the link only in $extensions. Turn them back into references
+// so a primitive change flows through without re-exporting Semantic.
+StyleDictionary.registerPreprocessor({
+  name: 'figma/restore-aliases',
+  preprocessor: (dictionary) => {
+    const walk = (node) => {
+      for (const [key, val] of Object.entries(node)) {
+        if (!val || typeof val !== 'object' || key.startsWith('$')) continue;
+        const target = val.$extensions?.['com.figma.aliasData']?.targetVariableName;
+        if ('$value' in val && target) val.$value = `{${target.split('/').join('.')}}`;
+        else walk(val);
+      }
+    };
+    walk(dictionary);
+    return dictionary;
+  },
+});
+
 // Figma's native export has no units: every Number variable comes out as
 // { "$type": "number", "$value": 16 }. These token groups need px in CSS.
 const PX_GROUPS = [['space'], ['radius'], ['font', 'size']];
@@ -46,6 +65,7 @@ for (const { mode, selector } of modes) {
   const sd = new StyleDictionary({
     source: ['tokens/primitives.tokens.json', `tokens/semantic.${mode}.tokens.json`],
     usesDtcg: true,
+    preprocessors: ['figma/restore-aliases'],
     log: { verbosity: 'silent' },
     platforms: {
       css: {
