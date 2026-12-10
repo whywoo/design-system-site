@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Cache-bust: give CSS a new URL each deploy so browsers fetch fresh tokens
+      - run: sed -i "s/\.css\"/.css?v=${GITHUB_SHA::7}\"/g" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
