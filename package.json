@@ -1,0 +1,16 @@
+{
+  "name": "design-system-site",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build-tokens.mjs",
+    "dev": "npm run build && npx --yes serve site"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  },
+  "type": "module"
+}

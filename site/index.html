@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.light.css">
+  <link rel="stylesheet" href="css/tokens.dark.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script>
+    // Respect saved choice, else OS setting
+    try {
+      const saved = localStorage.getItem('theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="nav__brand" href="#">Fieldwork</a>
+      <nav class="nav__links">
+        <a href="#components">Components</a>
+        <a href="#tokens">Tokens</a>
+        <button class="btn btn--secondary" id="theme-toggle" type="button">Toggle dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <span class="eyebrow">Design tokens prototype</span>
+      <h1>One change in Figma. Every page updates.</h1>
+      <p>Every color, size and radius on this page comes from a design token. Edit the token JSON, push, and the live site rebuilds.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#components">See components</a>
+        <a class="btn btn--secondary" href="#tokens">Inspect tokens</a>
+      </div>
+    </section>
+
+    <section class="section container" id="components">
+      <h2>Components</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Primitives</h3>
+          <p>Raw values like cobalt-500 or space-4. Designers rarely apply these directly.</p>
+          <a class="btn btn--primary" href="#tokens">Primary action</a>
+        </article>
+        <article class="card">
+          <h3>Semantic tokens</h3>
+          <p>Named by purpose, like bg-surface or text-secondary. They switch values per mode.</p>
+          <a class="btn btn--secondary" href="#tokens">Secondary action</a>
+        </article>
+        <article class="card">
+          <h3>Components</h3>
+          <p>Buttons, cards and nav only reference semantic tokens, so a theme change needs no CSS edits.</p>
+          <span class="eyebrow">Accent badge</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="tokens">
+      <h2>Semantic color tokens</h2>
+      <div class="tokens"><div class="swatches" id="swatches"></div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Built from tokens/*.tokens.json with Style Dictionary.</div>
+  </footer>
+
+  <script>
+    const names = ['bg-canvas','bg-surface','bg-subtle','bg-inverse','text-primary','text-secondary','text-link',
+      'border-default','border-strong','action-primary-bg','action-primary-bg-hover','action-secondary-bg','accent-bg','accent-text'];
+    const wrap = document.getElementById('swatches');
+    function render() {
+      const cs = getComputedStyle(document.documentElement);
+      wrap.innerHTML = names.map(n => {
+        const v = cs.getPropertyValue('--color-' + n).trim();
+        return `<div class="swatch"><span class="swatch__chip" style="background:var(--color-${n})"></span>
+          <span><strong>--color-${n}</strong><code>${v}</code></span></div>`;
+      }).join('');
+    }
+    render();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      render();
+    });
+  </script>
+</body>
+</html>
